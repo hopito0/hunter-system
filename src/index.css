@@ -1,0 +1,170 @@
+@import '@fontsource/cairo/arabic-400.css';
+@import '@fontsource/cairo/arabic-700.css';
+@import '@fontsource/cairo/latin-400.css';
+@import '@fontsource/cairo/latin-700.css';
+@import '@fontsource/orbitron/latin-500.css';
+@import '@fontsource/orbitron/latin-800.css';
+@import 'tailwindcss';
+
+@theme {
+  --color-void: #05060f;
+  --color-abyss: #0a0e22;
+  --color-panel: #0e1430;
+  --color-edge: #1d2a5c;
+  --color-volt: #2f8cff;
+  --color-volt-soft: #7cc4ff;
+  --color-arcane: #8b5cf6;
+  --color-arcane-soft: #c4b5fd;
+  --color-ok: #22c55e;
+  --color-warn: #f59e0b;
+  --color-bad: #ef4444;
+  --font-sans: 'Cairo', system-ui, sans-serif;
+  --font-hud: 'Orbitron', 'Cairo', sans-serif;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background: var(--color-void);
+  color: #dbe4ff;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(1200px 600px at 100% -10%, rgba(47, 140, 255, 0.12), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(139, 92, 246, 0.12), transparent 60%),
+    var(--color-void);
+  background-attachment: fixed;
+  overscroll-behavior-y: none;
+}
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+/* iOS zooms inputs under 16px */
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+
+.hud-panel {
+  position: relative;
+  background: linear-gradient(180deg, rgba(20, 30, 70, 0.55), rgba(10, 14, 34, 0.75));
+  border: 1px solid rgba(64, 120, 255, 0.28);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px rgba(139, 92, 246, 0.06) inset,
+    0 8px 30px -12px rgba(47, 140, 255, 0.35);
+  backdrop-filter: blur(6px);
+}
+.hud-panel::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 14px;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(124, 196, 255, 0.7), transparent 35%, transparent 65%, rgba(139, 92, 246, 0.7));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.55;
+}
+.hud-title {
+  font-family: var(--font-hud);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.glow-text {
+  text-shadow:
+    0 0 8px rgba(47, 140, 255, 0.8),
+    0 0 22px rgba(47, 140, 255, 0.35);
+}
+.bar-fill {
+  background: linear-gradient(90deg, var(--color-volt), var(--color-arcane));
+  box-shadow: 0 0 12px rgba(47, 140, 255, 0.6);
+  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.scanline {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.015) 0 1px, transparent 1px 3px);
+  z-index: 1;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.anim-rise {
+  animation: rise 0.35s ease-out both;
+}
+@keyframes boot {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.6em;
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: 0.14em;
+  }
+}
+.anim-boot {
+  animation: boot 0.9s ease-out both;
+}
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+.levelup-ring {
+  animation: pulse-ring 1.4s ease-out infinite;
+}
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+.anim-flicker {
+  animation: flicker 2.4s ease-in-out infinite;
+}
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 8px);
+}
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+.ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
