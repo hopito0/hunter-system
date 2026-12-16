@@ -65,7 +65,7 @@ export default function Settings() {
           run(async () => { db.close(); await Dexie.delete(db.name); sessionStorage.clear(); location.reload() })
         }}>حذف كل البيانات</Button>
       </Panel>
-      <p className="text-center text-[11px] text-slate-500">HUNTER SYSTEM v1.0 · Hussein Hamid · Local-first · بلا اشتراك ولا خوادم</p>
+      <p className="text-center text-[11px] text-slate-500">HUNTER SYSTEM v1.2 · Local-first · بلا اشتراك</p>
     </div>
   )
 }

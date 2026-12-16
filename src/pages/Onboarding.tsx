@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { Login } from './Online'
+import { currentUser, getConfig } from '../services/online'
 import { Button, Field, Input, Select, useAction } from '../components/ui'
 import { createProfile } from '../services/boot'
 import { importBackup } from '../services/backup'
@@ -6,9 +9,33 @@ import { ACTIVITY_LABEL, GOAL_LABEL, targets } from '../engine/nutrition'
 import { dayName } from '../lib/dates'
 import type { Activity, Cefr, Goal, Sex } from '../types'
 
+/** First visit: create an account (or sign in), then fill in your own player profile. */
 export default function Onboarding() {
+  const [sp] = useSearchParams()
+  const joinCode = sp.get('join') ?? ''
+  const [step, setStep] = useState<'checking' | 'account' | 'profile'>(getConfig() ? 'checking' : 'profile')
+  useEffect(() => {
+    if (step !== 'checking') return
+    currentUser().then((u) => setStep(u ? 'profile' : 'account')).catch(() => setStep('account'))
+  }, [step])
+  if (step === 'checking') return <div className="min-h-screen" />
+  if (step === 'account')
+    return (
+      <div className="mx-auto max-w-md px-4 py-8">
+        <div className="mb-6 text-center">
+          <div className="hud-title text-[11px] text-arcane-soft">[NEW HUNTER DETECTED]</div>
+          <h1 className="hud-title glow-text mt-2 text-2xl font-extrabold text-volt-soft">HUNTER SYSTEM</h1>
+          <p className="mt-2 text-sm text-slate-400">أنشئ حسابك أولاً لتنضم إلى أصدقائك وتظهر في الترتيب. بعدها تُدخل بياناتك الخاصة.</p>
+        </div>
+        <Login title="إنشاء حساب · SIGN UP" initialMode="up" joinCode={joinCode} onDone={() => setStep('profile')} onSkip={() => setStep('profile')} />
+      </div>
+    )
+  return <ProfileForm />
+}
+
+function ProfileForm() {
   const { run, busy } = useAction()
-  const [f, setF] = useState({ name: 'Hussein Hamid', age: '', heightCm: '', weightKg: '', sex: 'male' as Sex, activity: 'moderate' as Activity, goal: 'maintain' as Goal, englishLevel: 'A2' as Cefr, englishTarget: 'B2' as Cefr, restWeekdays: [5] as number[] })
+  const [f, setF] = useState({ name: '', age: '', heightCm: '', weightKg: '', sex: 'male' as Sex, activity: 'moderate' as Activity, goal: 'maintain' as Goal, englishLevel: 'A2' as Cefr, englishTarget: 'B2' as Cefr, restWeekdays: [5] as number[] })
   const set = (k: keyof typeof f, v: unknown) => setF((x) => ({ ...x, [k]: v }))
   const nums = { age: Number(f.age), heightCm: Number(f.heightCm), weightKg: Number(f.weightKg) }
   const valid = f.name.trim() && nums.age >= 13 && nums.age <= 100 && nums.heightCm >= 120 && nums.heightCm <= 230 && nums.weightKg >= 30 && nums.weightKg <= 300
@@ -36,7 +63,7 @@ export default function Onboarding() {
       </div>
       <div className="hud-panel space-y-3 p-4">
         <Field label="الاسم">
-          <Input value={f.name} onChange={(e) => set('name', e.target.value)} />
+          <Input value={f.name} onChange={(e) => set('name', e.target.value)} placeholder="اسمك كما سيظهر لأصدقائك" />
         </Field>
         <div className="grid grid-cols-3 gap-2">
           <Field label="العمر">

@@ -20,7 +20,7 @@ export default defineConfig({
             registerType: 'autoUpdate',
             includeAssets: ['favicon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'],
             manifest: {
-              name: 'HUNTER SYSTEM — Hussein Hamid',
+              name: 'HUNTER SYSTEM',
               short_name: 'HUNTER',
               description: 'نظام تطوير شخصي بأسلوب RPG',
               lang: 'ar',

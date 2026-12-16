@@ -26,7 +26,13 @@ const shot = (n) => page.screenshot({ path: `${OUT}/${n}.png`, fullPage: false }
 const go = async (hash) => { await page.goto(BASE + '#' + hash); await page.waitForTimeout(700) }
 
 await page.goto(BASE)
-await page.waitForSelector('text=HUNTER SYSTEM')
+await page.waitForSelector('text=NEW HUNTER DETECTED')
+ok('first visit opens account creation', (await page.locator('text=إنشاء حساب · SIGN UP').count()) && (await page.locator('input[type="password"]').count()))
+await shot('00-signup')
+await page.click('text=متابعة بدون حساب')
+await page.waitForSelector('text=PLAYER REGISTRATION')
+ok('owner name is not prefilled', (await page.locator('input[placeholder="اسمك كما سيظهر لأصدقائك"]').inputValue()) === '')
+await page.fill('input[placeholder="اسمك كما سيظهر لأصدقائك"]', 'Test Hunter')
 await shot('01-onboarding')
 await page.fill('input[placeholder="25"]', '27')
 await page.fill('input[placeholder="175"]', '178')

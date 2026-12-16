@@ -51,8 +51,8 @@ function Setup({ onSaved, joinCode }: { onSaved: () => void; joinCode: string })
   )
 }
 
-function Login({ onDone, joinCode, onReset }: { onDone: () => void; joinCode: string; onReset: () => void }) {
-  const [mode, setMode] = useState<'in' | 'up'>('in')
+export function Login({ onDone, joinCode, onReset, initialMode = 'in', onSkip, title = 'النقابة المباشرة · ONLINE' }: { onDone: () => void; joinCode: string; onReset?: () => void; initialMode?: 'in' | 'up'; onSkip?: () => void; title?: string }) {
+  const [mode, setMode] = useState<'in' | 'up'>(initialMode)
   const [email, setEmail] = useState('')
   const [pw, setPw] = useState('')
   const [msg, setMsg] = useState('')
@@ -71,7 +71,7 @@ function Login({ onDone, joinCode, onReset }: { onDone: () => void; joinCode: st
       return 'مرحباً بك في النقابة'
     }, (m) => m)
   return (
-    <Panel title="النقابة المباشرة · ONLINE">
+    <Panel title={title}>
       {joinCode && <p className="mb-2 rounded-lg border border-arcane/50 bg-arcane/10 p-2 text-xs text-arcane-soft">دعوة للانضمام إلى مجموعة (الرمز {joinCode}). سجّل الدخول أو أنشئ حساباً أولاً.</p>}
       <p className="mb-3 text-xs leading-6 text-slate-400">يُرفع فقط: اسمك ومستواك ورتبتك وXP والستريك وأرقام التحديات. لا وزن ولا طعام ولا ملاحظات.</p>
       <div className="mb-3 grid grid-cols-2 gap-1 rounded-lg border border-edge p-1">
@@ -84,7 +84,8 @@ function Login({ onDone, joinCode, onReset }: { onDone: () => void; joinCode: st
         <Button type="submit" className="w-full" disabled={busy || !email || !pw}>{mode === 'up' ? 'إنشاء حساب' : 'دخول'}</Button>
       </form>
       {msg && <p className="mt-2 text-xs text-ok">{msg}</p>}
-      {!configFromBuild() && <button className="mt-3 text-[11px] text-slate-500 underline" onClick={onReset}>تغيير إعدادات الخادم</button>}
+      {onSkip && <button className="mt-3 block w-full text-center text-[11px] text-slate-500 underline" onClick={onSkip}>متابعة بدون حساب (يمكنك إنشاؤه لاحقاً من صفحة الأصدقاء)</button>}
+      {!configFromBuild() && onReset && <button className="mt-3 text-[11px] text-slate-500 underline" onClick={onReset}>تغيير إعدادات الخادم</button>}
     </Panel>
   )
 }
