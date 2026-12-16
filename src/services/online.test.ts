@@ -29,3 +29,13 @@ describe('challenge streak (each member judged alone)', () => {
     expect(challengeStreak(ch, [], '2026-11-20').current).toBe(0)
   })
 })
+
+import { validCode } from './online'
+describe('custom invite code', () => {
+  it('normalizes and validates', () => {
+    expect(validCode(' hunters1 ')).toBe('HUNTERS1')
+    expect(() => validCode('ab')).toThrow()
+    expect(() => validCode('مرحبا')).toThrow()
+    expect(() => validCode('has space')).toThrow()
+  })
+})

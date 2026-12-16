@@ -76,6 +76,9 @@ function translate(m: string) {
   if (/already registered/i.test(m)) return 'هذا البريد مسجل بالفعل، سجّل الدخول'
   if (/Email not confirmed/i.test(m)) return 'أكّد بريدك أولاً من الرسالة التي وصلتك'
   if (/invalid invite code/i.test(m)) return 'رمز الدعوة غير صحيح'
+  if (/code already taken|duplicate key.*invite_code/i.test(m)) return 'هذا الرمز مستخدم لمجموعة أخرى، اختر رمزاً غيره'
+  if (/only the owner/i.test(m)) return 'صاحب المجموعة فقط يستطيع تغيير الرمز'
+  if (/set_invite_code/i.test(m)) return 'تغيير الرمز غير مفعّل على الخادم بعد'
   if (/Password should be/i.test(m)) return 'كلمة المرور قصيرة (6 أحرف على الأقل)'
   if (/Failed to fetch|NetworkError/i.test(m)) return 'لا يوجد اتصال بالخادم'
   return m
@@ -145,15 +148,27 @@ export async function myGroups(): Promise<Group[]> {
   const c = await sb()
   return check<Group[]>(await c.from('groups').select('id,name,invite_code,owner').order('created_at')) ?? []
 }
-export async function createGroup(name: string) {
+export const normalizeCode = (code: string) => code.trim().toUpperCase()
+export function validCode(code: string) {
+  const k = normalizeCode(code)
+  if (!/^[A-Z0-9]{4,20}$/.test(k)) throw new Error('رمز الدعوة من 4 إلى 20 حرفاً إنجليزياً أو رقماً، بدون مسافات')
+  return k
+}
+export async function createGroup(name: string, code = '') {
   const n = name.trim()
   if (!n || n.length > 40) throw new Error('اسم المجموعة بين 1 و 40 حرفاً')
   const c = await sb()
-  return check(await c.from('groups').insert({ name: n }).select('id,name,invite_code,owner').single()) as Group
+  const row: { name: string; invite_code?: string } = { name: n }
+  if (code.trim()) row.invite_code = validCode(code)
+  return check(await c.from('groups').insert(row).select('id,name,invite_code,owner').single()) as Group
+}
+export async function setInviteCode(groupId: string, code: string) {
+  const c = await sb()
+  return check(await c.rpc('set_invite_code', { g: groupId, code: validCode(code) })) as string
 }
 export async function joinGroup(code: string) {
-  const k = code.trim().toUpperCase()
-  if (!/^[A-Z0-9]{6,12}$/.test(k)) throw new Error('رمز الدعوة غير صحيح')
+  const k = normalizeCode(code)
+  if (!/^[A-Z0-9]{4,20}$/.test(k)) throw new Error('رمز الدعوة غير صحيح')
   const c = await sb()
   const id = check(await c.rpc('join_group', { code: k })) as string
   await pushProfile()

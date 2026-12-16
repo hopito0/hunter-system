@@ -120,3 +120,17 @@ drop policy if exists "checkins update own" on public.challenge_checkins;
 create policy "checkins update own" on public.challenge_checkins for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
 grant execute on function public.join_group(text) to authenticated;
+
+-- v1.2: the group owner can choose their own invite code (4–20 letters/digits, unique).
+create or replace function public.set_invite_code(g uuid, code text) returns text
+language plpgsql security definer set search_path = public as $$
+declare c text := upper(trim(code));
+begin
+  if auth.uid() is null then raise exception 'not signed in'; end if;
+  if c !~ '^[A-Z0-9]{4,20}$' then raise exception 'invalid code format'; end if;
+  if not exists (select 1 from groups where id = g and owner = auth.uid()) then raise exception 'only the owner can change the code'; end if;
+  if exists (select 1 from groups where invite_code = c and id <> g) then raise exception 'code already taken'; end if;
+  update groups set invite_code = c where id = g;
+  return c;
+end $$;
+grant execute on function public.set_invite_code(uuid, text) to authenticated;

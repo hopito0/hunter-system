@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Button, Field, Input, Panel, Select, useAction, confirmAction } from '../components/ui'
 import {
   challengeStreak, challenges, checkins, clearConfig, configFromBuild, createChallenge, createGroup, currentUser, getConfig, inviteLink,
-  joinGroup, leaveGroup, members, METRIC_LABEL, myGroups, pushProfile, saveConfig, signIn, signOut, signUp,
+  joinGroup, leaveGroup, setInviteCode, members, METRIC_LABEL, myGroups, pushProfile, saveConfig, signIn, signOut, signUp,
   type Challenge, type Checkin, type Group, type Member, type Metric,
 } from '../services/online'
 import { fmtDate } from '../lib/dates'
@@ -93,6 +93,7 @@ function Guild({ user, onSignOut, joinCode }: { user: User; onSignOut: () => voi
   const [groups, setGroups] = useState<Group[] | null>(null)
   const [gid, setGid] = useState('')
   const [name, setName] = useState('')
+  const [newCode, setNewCode] = useState('')
   const [code, setCode] = useState(joinCode)
   const [err, setErr] = useState('')
   const { run, busy } = useAction()
@@ -130,12 +131,24 @@ function Guild({ user, onSignOut, joinCode }: { user: User; onSignOut: () => voi
           </div>
           <div>
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="اسم مجموعة جديدة" />
-            <Button variant="ghost" className="mt-1 w-full text-xs" disabled={busy || !name.trim()} onClick={() => run(async () => { const g = await createGroup(name); setName(''); await load(); setGid(g.id) }, 'أُنشئت المجموعة')}>إنشاء</Button>
+            <Input className="mt-1" dir="ltr" value={newCode} onChange={(e) => setNewCode(e.target.value.toUpperCase())} placeholder="رمز تختاره (اختياري)" />
+            <Button variant="ghost" className="mt-1 w-full text-xs" disabled={busy || !name.trim()} onClick={() => run(async () => { const g = await createGroup(name, newCode); setName(''); setNewCode(''); await load(); setGid(g.id) }, 'أُنشئت المجموعة')}>إنشاء</Button>
           </div>
         </div>
       </Panel>
       {groups && !groups.length && !err && <p className="text-center text-xs text-slate-500">أنشئ مجموعة وادعُ أصدقاءك، أو انضم برمز دعوة.</p>}
       {group && <GroupView key={group.id} group={group} me={user.id} onLeft={load} />}
+    </div>
+  )
+}
+
+function ChangeCode({ group, onChanged }: { group: Group; onChanged: () => void }) {
+  const [v, setV] = useState('')
+  const { run, busy } = useAction()
+  return (
+    <div className="mt-2 flex gap-2">
+      <Input dir="ltr" value={v} onChange={(e) => setV(e.target.value.toUpperCase())} placeholder="رمز جديد تختاره" />
+      <Button variant="ghost" className="shrink-0 text-xs" disabled={busy || !v.trim()} onClick={() => run(async () => { await setInviteCode(group.id, v); setV(''); onChanged() }, 'تغيّر رمز الدعوة')}>تغيير</Button>
     </div>
   )
 }
@@ -178,6 +191,7 @@ function GroupView({ group, me, onLeft }: { group: Group; me: string; onLeft: ()
           <div className="text-slate-400">رمز الدعوة</div>
           <div className="hud-title my-1 text-lg tracking-widest text-white ltr text-center">{group.invite_code}</div>
           <Button variant="ghost" className="w-full text-xs" onClick={share}>مشاركة رابط الدعوة</Button>
+          {group.owner === me && <ChangeCode group={group} onChanged={onLeft} />}
         </div>
       </Panel>
 

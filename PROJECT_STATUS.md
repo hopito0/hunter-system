@@ -24,7 +24,7 @@ Last update: 2026-12-16
 - More motion: page transitions, floating "+XP", screen flash + sparks on level-up, rank glow, animated rings/count-up, quest-complete effect, bar shimmer, haptics. All disabled under prefers-reduced-motion.
 - Conditioning (kondition): 12-week, 36-session plan (`src/data/cardio.ts`) in Training → "اللياقة (كارديو)". Guided interval timer (beeps, vibration, wake lock, pause/skip), sessions saved as workouts (count for the training quest), Cooper 12-min tests (W1, W6, W12) with VO2max estimate and chart, dashboard "next session" card.
 - Online guild (optional, Supabase free tier): email/password accounts, groups with invite code + share link (`#/friends?join=CODE`), live weekly leaderboard, group challenges (workouts/pages/words/quests per day) with per-member streaks computed from local logs. Only game stats are uploaded. Secret keys (service_role / sb_secret_) are rejected by the app. Schema: `supabase/schema.sql`.
-- Tests: 37 unit/integration + 37 e2e checks pass.
+- Tests: 38 unit/integration + 37 e2e checks pass.
 
 ## Not done / waiting
 - Live at https://hopito0.github.io/hunter-system/ (GitHub Pages, auto-deploy on push to main).
