@@ -85,10 +85,10 @@ public/        icons, favicon
 ## 6. Roadmap
 - **P1 (done):** local app, all modules, verification, XP/levels/ranks/attributes/streaks, reports, backup, offline PWA.
 - **P2 (done):** bosses, achievements (incl. hidden), titles, auras, real rewards with budget guard, rule-based planner.
-- **P3 (designed, needs approval):** accounts, friends, groups, live challenges, sync — see §7. Offline Hunter Card comparison already works.
+- **P3 (implemented in v1.1, activates once Supabase URL + anon key are set):** accounts, groups, invites, live leaderboard, challenges — `src/services/online.ts`, `src/pages/Online.tsx`, `supabase/schema.sql`. Offline Hunter Card still works.
 - **P4:** larger vocabulary deck, more graded texts, notifications/reminders, charts per macro, optional encrypted cloud backup, i18n.
 
-## 7. Phase 2: friends & sync design (Supabase free tier)
+## 7. Phase 2: friends & sync (Supabase free tier) — implemented in v1.1
 Not active. Requires the owner to create a free Supabase project (an external account), so it waits for approval.
 
 - **Auth:** Supabase email magic link. The anon key is public by design; all access is enforced by Postgres row-level security (RLS). No service key ever ships to the client.

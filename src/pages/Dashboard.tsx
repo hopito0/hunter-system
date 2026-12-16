@@ -4,6 +4,7 @@ import { db, getSetting } from '../lib/db'
 import { useProfile, useStats, useTargets, useToday } from '../lib/hooks'
 import { diffDays, monthKey, weekKey, weekday } from '../lib/dates'
 import { Bar, Panel, Stat } from '../components/ui'
+import { CountUp, Ring } from '../components/Fx'
 import QuestList, { useQuestRows } from '../components/QuestList'
 import { streaks } from '../services/quests'
 import { macrosOn, pagesIn, wordsLearnedIn } from '../services/metrics'
@@ -11,6 +12,8 @@ import { bossOfMonth, bossProgress } from '../services/progress'
 import { skillForWeek } from '../data/skills'
 import { BOSSES } from '../data/rpg'
 import { plannerSuggestions } from '../services/reports'
+import { cardioStats, getCardioProgress } from '../services/cardio'
+import { sessionMinutes } from '../data/cardio'
 
 export default function Dashboard() {
   const t = useToday()
@@ -30,9 +33,10 @@ export default function Dashboard() {
       db.bossRuns.get(monthKey(t)),
       plannerSuggestions(),
     ])
+    const cardio = cardioStats(await getCardioProgress())
     const boss = run ? BOSSES.find((b) => b.id === run.bossId)! : bossOfMonth(monthKey(t))
     const bp = await bossProgress(boss, monthKey(t))
-    return { macros, workouts, pages, words, current, st, lastBackup, run, boss, bp, sug: sug.length }
+    return { macros, workouts, pages, words, current, st, lastBackup, run, boss, bp, sug: sug.length, cardio }
   }, [t])
   const skill = skillForWeek(weekKey(t))
   const done = rows?.filter((r) => r.inst.status === 'done').length ?? 0
@@ -51,18 +55,18 @@ export default function Dashboard() {
       {stats && (
         <Panel>
           <div className="flex items-center gap-4">
-            <Link to="/status" className="relative grid h-20 w-20 shrink-0 place-items-center rounded-xl border-2 border-arcane bg-arcane/10">
+            <Link to="/status" className="rank-glow relative grid h-20 w-20 shrink-0 place-items-center rounded-xl border-2 border-arcane bg-arcane/10">
               <span className="hud-title text-3xl font-extrabold text-arcane-soft glow-text">{stats.rank}</span>
               <span className="absolute -bottom-2 rounded bg-void px-1.5 text-[9px] text-slate-400 hud-title">RANK</span>
             </Link>
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between">
                 <span className="hud-title ltr text-2xl font-extrabold text-white">LV.{stats.level.level}</span>
-                <span className="ltr text-[11px] text-slate-400">{stats.level.into} / {stats.level.need} XP</span>
+                <span className="ltr text-[11px] text-slate-400"><CountUp value={stats.level.into} /> / {stats.level.need} XP</span>
               </div>
               <Bar value={stats.level.pct} className="mt-2 h-2.5" />
               <div className="mt-2 flex justify-between text-[11px] text-slate-400">
-                <span>مجموع الخبرة <b className="ltr text-slate-200">{stats.totalXp.toLocaleString('en')}</b></span>
+                <span>مجموع الخبرة <b className="ltr text-slate-200"><CountUp value={stats.totalXp} /></b></span>
                 <span>🔥 أفضل ستريك حالي <b className="text-warn">{best}</b></span>
               </div>
             </div>
@@ -77,7 +81,12 @@ export default function Dashboard() {
       ) : null}
 
       <Panel title={`المهام اليومية (${done}/${total})`} action={<Link to="/quests" className="text-xs text-volt-soft">الكل ←</Link>}>
-        <Bar value={done} max={total || 1} className="mb-3" />
+        <div className="mb-3 flex items-center gap-3">
+          <Ring pct={total ? done / total : 0} size={58} color={done === total && total ? '#22c55e' : '#2f8cff'}>
+            <span className="hud-title ltr text-xs font-bold text-white">{total ? Math.round((done / total) * 100) : 0}%</span>
+          </Ring>
+          <div className="text-xs text-slate-400">{done === total && total ? <b className="text-ok">[ALL DAILY QUESTS CLEARED]</b> : `${total - done} مهام متبقية اليوم. كل مهمة تُكمل تلقائياً عند تسجيل دليلها.`}</div>
+        </div>
         <QuestList rows={rows} compact />
       </Panel>
 
@@ -104,6 +113,14 @@ export default function Dashboard() {
           <div className="text-[10px] text-slate-500">متقنة إجمالاً: {stats?.wordsMastered ?? 0}</div>
         </Link>
       </div>
+
+      {data?.cardio.next && (
+        <Link to="/training?tab=cardio" className="hud-panel anim-next block p-4">
+          <div className="hud-title text-[10px] text-volt">CARDIO · {data.cardio.next.key} · {data.cardio.doneCount}/{data.cardio.total}</div>
+          <div className="font-bold text-white">{data.cardio.next.title}</div>
+          <div className="text-xs text-slate-400">{sessionMinutes(data.cardio.next)} دقيقة · {data.cardio.next.goal}</div>
+        </Link>
+      )}
 
       <Link to="/skills" className="hud-panel block p-4">
         <div className="hud-title text-[10px] text-arcane-soft">WEEKLY SKILL</div>

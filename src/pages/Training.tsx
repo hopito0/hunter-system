@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import Cardio from './Cardio'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, getSetting, setSetting } from '../lib/db'
 import { addDays, dayName, fmtDate, now, weekday } from '../lib/dates'
@@ -8,14 +10,18 @@ import { BarChart, LineChart } from '../components/charts'
 import { est1RM } from '../engine/nutrition'
 import type { ExerciseEntry, WorkoutPlanDay } from '../types'
 
-type Tab = 'log' | 'history' | 'progress' | 'plan'
+type Tab = 'log' | 'cardio' | 'history' | 'progress' | 'plan'
+const TABS: Tab[] = ['log', 'cardio', 'history', 'progress', 'plan']
 export default function Training() {
-  const [tab, setTab] = useState<Tab>('log')
+  const [sp] = useSearchParams()
+  const q = sp.get('tab') as Tab | null
+  const [tab, setTab] = useState<Tab>(q && TABS.includes(q) ? q : 'log')
   return (
     <div>
       <PageHeader title="التدريب" en="TRAINING" />
-      <Tabs value={tab} onChange={setTab} items={[{ id: 'log', label: 'تسجيل حصة' }, { id: 'history', label: 'السجل' }, { id: 'progress', label: 'تطور القوة' }, { id: 'plan', label: 'الجدول والراحة' }]} />
+      <Tabs value={tab} onChange={setTab} items={[{ id: 'log', label: 'تسجيل حصة' }, { id: 'cardio', label: 'اللياقة (كارديو)' }, { id: 'history', label: 'السجل' }, { id: 'progress', label: 'تطور القوة' }, { id: 'plan', label: 'الجدول والراحة' }]} />
       {tab === 'log' && <LogWorkout onSaved={() => setTab('history')} />}
+      {tab === 'cardio' && <Cardio />}
       {tab === 'history' && <History />}
       {tab === 'progress' && <Progress />}
       {tab === 'plan' && <Plan />}

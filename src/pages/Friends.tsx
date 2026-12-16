@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../lib/db'
-import { Button, Empty, PageHeader, Panel, Textarea, useAction } from '../components/ui'
+import Online from './Online'
+import { Button, PageHeader, Panel, Textarea, useAction } from '../components/ui'
 import { importCode, myCard, myCode } from '../services/friends'
 
 export default function Friends() {
@@ -14,7 +15,8 @@ export default function Friends() {
   return (
     <div className="space-y-4">
       <PageHeader title="الأصدقاء والمنافسة" en="GUILD" />
-      <Panel title="الترتيب الأسبوعي (آخر 7 أيام)">
+      <Online />
+      <Panel title="بطاقات الأصدقاء دون إنترنت (آخر 7 أيام)">
         {board.length <= 1 && <p className="mb-2 text-xs text-slate-400">أضف أصدقاء عبر "بطاقة الصياد" لمقارنة الإنجازات دون أي حساب أو خادم.</p>}
         <ol className="space-y-1">
           {board.map((f, i) => (
@@ -42,10 +44,6 @@ export default function Friends() {
           <ul className="space-y-1 text-sm">{friends.map((f) => <li key={f.id} className="flex justify-between"><span>{f.name}</span><button className="text-xs text-red-300" onClick={() => run(() => db.friends.delete(f.id))}>إزالة</button></li>)}</ul>
         </Panel>
       )}
-      <Panel title="المرحلة الثانية: حسابات ومجموعات وتحديات مباشرة">
-        {!friends && <Empty>…</Empty>}
-        <p className="text-xs leading-6 text-slate-300">التحديات الجماعية المباشرة (دعوات، مجموعات، ستريك جماعي، ترتيب حي) تحتاج خادماً. التصميم جاهز في وثيقة البنية التقنية باستخدام Supabase (طبقة مجانية)، وسيُفعّل بعد موافقتك على إنشاء المشروع. قاعدة العدالة: من يفشل في مهمة التحدي يخسر ستريكه في ذلك التحدي فقط، ولا يتأثر تقدم الآخرين ولا XP أحد. التطبيق يبقى يعمل كاملاً دون هذه الميزة.</p>
-      </Panel>
     </div>
   )
 }

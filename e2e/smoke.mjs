@@ -98,6 +98,33 @@ for (const p of pages) {
   ok(`page ${p} renders`, !(await page.locator('text=[SYSTEM ERROR]').count()))
 }
 
+// Cardio program: guided timer renders, skip through, save -> progress advances
+await go('/training?tab=cardio')
+await page.waitForTimeout(500)
+ok('cardio plan shows 36 sessions', (await page.locator('button', { hasText: 'د' }).filter({ hasText: /W?\d|جري|مشي|اختبار/ }).count()) >= 30)
+await page.click('text=ابدأ الحصة الموجهة')
+await page.click('button:has-text("▶ ابدأ")')
+await page.waitForTimeout(1300)
+const t1 = await page.locator('.text-6xl').textContent()
+ok('cardio timer counts down', /^\d+:\d\d$/.test(t1.trim()) && t1.trim() !== '5:00')
+await shot('08-cardio-timer')
+for (let i = 0; i < 20 && !(await page.locator('text=SESSION COMPLETE').count()); i++) await page.click('button:has-text("تخطي المقطع")')
+ok('cardio session reaches complete', await page.locator('text=SESSION COMPLETE').count())
+await page.click('button:has-text("سجّل الحصة")')
+await page.waitForTimeout(800)
+ok('cardio progress advanced to W1S2', await page.locator('text=NEXT SESSION · W1S2').count())
+await shot('09-cardio-plan')
+
+// Online guild: not configured -> setup form; secret key is rejected
+await go('/friends')
+await page.waitForTimeout(400)
+ok('online setup form shown', await page.locator('text=anon public key').count())
+await page.fill('input[placeholder="https://xxxx.supabase.co"]', 'https://abcd.supabase.co')
+await page.fill('input[placeholder="eyJhbGciOi..."]', 'sb_secret_abc')
+await page.click('button:has-text("تفعيل")')
+await page.waitForTimeout(400)
+ok('secret key rejected', await page.locator('text=هذا مفتاح سري').count())
+
 // Library: start the first book, log pages -> reading quest progress
 await go('/library')
 await page.click('text=مسار السنة (24 كتاباً)')
@@ -141,7 +168,7 @@ await go('/settings')
 const [dl] = await Promise.all([page.waitForEvent('download'), page.click('text=تنزيل نسخة احتياطية (JSON)')])
 const file = await dl.path()
 const json = JSON.parse(fs.readFileSync(file, 'utf8'))
-ok('backup contains workouts and vocab', json.app === 'hunter-system' && json.data.workouts.length === 1 && json.data.vocab.length >= 10)
+ok('backup contains workouts (gym + cardio) and vocab', json.app === 'hunter-system' && json.data.workouts.length === 2 && json.data.workouts.some((w) => w.title.includes('W1S1')) && json.data.vocab.length >= 10)
 
 // Persistence across reload + offline
 await page.reload()

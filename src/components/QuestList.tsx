@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../lib/db'
@@ -43,19 +43,32 @@ export default function QuestList({ rows, compact = false }: { rows?: QuestRow[]
   const [evidenceFor, setEvidenceFor] = useState<QuestRow | null>(null)
   const [text, setText] = useState('')
   const { run, busy } = useAction()
+  // remember which quests were open, so a quest that just got completed can celebrate
+  const prev = useRef<Map<string, string>>(new Map())
+  const [justDone, setJustDone] = useState<Set<string>>(new Set())
+  useEffect(() => {
+    if (!rows) return
+    const fresh = rows.filter((r) => r.inst.status === 'done' && prev.current.get(r.inst.id) === 'open').map((r) => r.inst.id)
+    prev.current = new Map(rows.map((r) => [r.inst.id, r.inst.status]))
+    if (fresh.length) {
+      setJustDone(new Set(fresh))
+      const t = setTimeout(() => setJustDone(new Set()), 1200)
+      return () => clearTimeout(t)
+    }
+  }, [rows])
   if (!rows) return <div className="h-24" />
   if (!rows.length) return <Empty>لا توجد مهام لهذه الفترة.</Empty>
   return (
     <>
       <ul className="space-y-2">
-        {rows.map(({ inst, q, v }) => {
+        {rows.map(({ inst, q, v }, idx) => {
           const done = inst.status === 'done'
           const xp = inst.xp ?? questXp(q.difficulty, q.minutes, q.importance, 1)
           return (
-            <li key={inst.id} className={`rounded-lg border p-3 transition ${done ? 'border-ok/40 bg-ok/5' : inst.status === 'excused' ? 'border-edge/50 opacity-60' : 'border-edge bg-white/[0.02]'}`}>
+            <li key={inst.id} style={{ animationDelay: `${Math.min(idx, 12) * 45}ms` }} className={`anim-rise rounded-lg border p-3 transition ${justDone.has(inst.id) ? 'anim-quest-done ' : ''}${done ? 'border-ok/40 bg-ok/5' : inst.status === 'excused' ? 'border-edge/50 opacity-60' : 'border-edge bg-white/[0.02]'}`}>
               <div className="flex items-start gap-3">
                 <div className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded border text-xs ${done ? 'border-ok bg-ok/20 text-ok' : 'border-volt/60 text-volt-soft'}`} aria-hidden>
-                  {done ? '✓' : inst.status === 'excused' ? '–' : ''}
+                  {done ? <span key={inst.id + 'ok'} className="anim-pop">✓</span> : inst.status === 'excused' ? '–' : inst.status === 'open' && v.progress > 0 ? <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-volt" /> : ''}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">

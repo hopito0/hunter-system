@@ -20,9 +20,16 @@ Last update: 2026-12-16
 - Backup: JSON export/import with validation and atomic rollback; demo mode in a separate database; delete-all with double confirmation.
 - Tests: 31 unit/integration + 32 end-to-end checks, all passing (docs/TEST_RESULTS.md).
 
+## Done in v1.1
+- More motion: page transitions, floating "+XP", screen flash + sparks on level-up, rank glow, animated rings/count-up, quest-complete effect, bar shimmer, haptics. All disabled under prefers-reduced-motion.
+- Conditioning (kondition): 12-week, 36-session plan (`src/data/cardio.ts`) in Training → "اللياقة (كارديو)". Guided interval timer (beeps, vibration, wake lock, pause/skip), sessions saved as workouts (count for the training quest), Cooper 12-min tests (W1, W6, W12) with VO2max estimate and chart, dashboard "next session" card.
+- Online guild (optional, Supabase free tier): email/password accounts, groups with invite code + share link (`#/friends?join=CODE`), live weekly leaderboard, group challenges (workouts/pages/words/quests per day) with per-member streaks computed from local logs. Only game stats are uploaded. Secret keys (service_role / sb_secret_) are rejected by the app. Schema: `supabase/schema.sql`.
+- Tests: 37 unit/integration + 38 e2e checks pass.
+
 ## Not done / waiting
-- **Public hosting:** needs the owner's choice of host/account (see thread). `hunter-system-dist.zip` is ready to upload to any static host.
-- **Phase 2 friends/sync (accounts, invites, groups, live challenges):** designed in docs/ARCHITECTURE.md §7; needs approval to create a free Supabase project.
+- Live at https://hopito0.github.io/hunter-system/ (GitHub Pages, auto-deploy on push to main).
+- **Online guild activation:** the owner creates the free Supabase project, runs `supabase/schema.sql`, then sends Project URL + anon key. Put them in GitHub repo Variables `SUPABASE_URL` and `SUPABASE_ANON_KEY` (the deploy workflow passes them to the build), or enter them in the app (Friends page). Never the service_role key.
+- Online feature not tested against a real Supabase project yet (sandbox cannot reach it); covered by unit tests with pure logic.
 - Not tested on a physical iPhone/Android (needs the hosted URL).
 - Content can grow: more vocabulary (A2→B1 goal is 250 words, built-in deck has 240; users add their own), more graded texts.
 - Reminders/push notifications not implemented (iOS web push needs an installed app + server).
@@ -37,8 +44,8 @@ Last update: 2026-12-16
 - Durable copy: `/mnt/project-files/hunter-system/` (source, docs, dist zip).
 
 ## Exact next steps
-1. Host `dist/` (GitHub Pages public repo, Cloudflare Pages or Netlify) → open on phone → install → run through docs/USER_GUIDE.md.
-2. If approved: create Supabase project, add `src/services/sync.ts` + tables/RLS from ARCHITECTURE §7, keep it optional.
+1. Get Supabase URL + anon key from the owner → set repo Variables → re-run deploy → test sign-up, group, invite, challenge on two phones.
+2. Optional: email "Confirm email" off in Supabase Auth for easier sign-up.
 3. Expand vocab deck (B1/B2 words) and readings; add reminders.
 
 ## How to continue without redoing work

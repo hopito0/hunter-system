@@ -2,7 +2,9 @@
 
 Run: 2026-12-16T02:18Z · Node v22.23.5 · Chrome headless, iPhone-size viewport 390×844
 
-## Unit & integration (Vitest) — 31/31 passed
+v1.1 adds: cardio plan/progress tests (3), online config + challenge streak tests (3); e2e: cardio timer countdown, skip-to-complete, save advances to W1S2, online setup form, secret-key rejection.
+
+## Unit & integration (Vitest) — 37/37 passed
 ```
 ✓ src/engine/engine.test.ts > XP formula > base × duration × importance × quality 2ms
 ✓ src/engine/engine.test.ts > XP formula > splits attribute points by weight 1ms
@@ -37,7 +39,7 @@ Run: 2026-12-16T02:18Z · Node v22.23.5 · Chrome headless, iPhone-size viewport
 ✓ src/services/services.test.ts > backup > round-trips all data and rejects bad files 21ms
 ```
 
-## End-to-end on a phone viewport (e2e/smoke.mjs against the production build) — 32/32 passed
+## End-to-end on a phone viewport (e2e/smoke.mjs against the production build) — 38/38 passed
 ```
 PASS dashboard shows daily quests 
 PASS training quest auto-completed from workout log 

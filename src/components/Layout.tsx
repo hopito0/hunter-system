@@ -4,8 +4,10 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useStats, useProfile } from '../lib/hooks'
 import { getSetting, isDemo, setSetting, db } from '../lib/db'
 import { AURAS } from '../data/rpg'
+import { pushProfileQuiet } from '../services/online'
 import { refresh } from '../services/boot'
 import ErrorBoundary from './ErrorBoundary'
+import { Sparks, XpFloater } from './Fx'
 
 const NAV = [
   { to: '/', label: 'الرئيسية', icon: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' },
@@ -36,7 +38,13 @@ export default function Layout() {
     return [w, m, r, e, v, n, JSON.stringify(sk).length, JSON.stringify(b).length, JSON.stringify(ns ?? '').length, ds, wt].join('.')
   }, [])
   useEffect(() => {
-    if (signature) refresh()
+    if (!signature) return
+    let timer = 0
+    void refresh().then(() => {
+      // Optional online sync (no-op unless signed in); debounced so bursts of edits upload once.
+      timer = window.setTimeout(() => void pushProfileQuiet(), 1500)
+    })
+    return () => window.clearTimeout(timer)
   }, [signature])
 
   // Level-up / rank-up detection: compares with what the user has already seen.
@@ -52,6 +60,7 @@ export default function Layout() {
       }
       if (stats.level.level > seen || stats.rank !== seenRank) {
         setLevelUp({ level: stats.level.level, rank: stats.rank !== seenRank ? stats.rank : undefined })
+        navigator.vibrate?.([60, 40, 120])
         await setSetting('seenLevel', stats.level.level)
         await setSetting('seenRank', stats.rank)
       }
@@ -71,7 +80,7 @@ export default function Layout() {
             <NavLink to="/status" className="flex items-center gap-2 text-xs">
               {isDemo() && <span className="rounded bg-warn/20 px-1.5 py-0.5 text-[10px] font-bold text-warn">تجريبي</span>}
               <span className="ltr hud-title text-slate-300">LV.{stats.level.level}</span>
-              <span className="hud-title grid h-7 w-7 place-items-center rounded-md border border-arcane text-[11px] font-extrabold text-arcane-soft" style={aura && aura.id !== 'none' ? { boxShadow: `0 0 12px ${aura.color}` } : undefined}>
+              <span className="hud-title rank-glow grid h-7 w-7 place-items-center rounded-md border border-arcane text-[11px] font-extrabold text-arcane-soft" style={aura && aura.id !== 'none' ? { boxShadow: `0 0 12px ${aura.color}` } : undefined}>
                 {stats.rank}
               </span>
             </NavLink>
@@ -86,7 +95,9 @@ export default function Layout() {
 
       <main className="relative z-10 px-4 pb-28 pt-4">
         <ErrorBoundary key={loc.pathname + loc.search}>
-          <Outlet />
+          <div key={loc.pathname} className="page-in">
+            <Outlet />
+          </div>
         </ErrorBoundary>
       </main>
 
@@ -103,10 +114,13 @@ export default function Layout() {
         </div>
       </nav>
 
+      <XpFloater />
+      {levelUp && <div className="screen-flash z-[69]" key={levelUp.level + (levelUp.rank ?? '')} />}
       {levelUp && (
         <div className="fixed inset-0 z-[70] grid place-items-center bg-black/80 p-6" onClick={() => setLevelUp(null)} role="dialog" aria-label="ارتقاء">
           <div className="relative text-center">
             <div className="levelup-ring absolute inset-0 m-auto h-40 w-40 rounded-full border-2 border-volt" />
+            <Sparks />
             <div className="hud-title anim-boot text-xs text-arcane-soft">[SYSTEM]</div>
             <div className="hud-title anim-boot glow-text ltr my-3 text-3xl font-extrabold text-white">LEVEL UP!</div>
             <div className="hud-title ltr text-5xl font-extrabold text-volt-soft">LV.{levelUp.level}</div>
