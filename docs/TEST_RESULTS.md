@@ -39,7 +39,7 @@ v1.1 adds: cardio plan/progress tests (3), online config + challenge streak test
 ✓ src/services/services.test.ts > backup > round-trips all data and rejects bad files 21ms
 ```
 
-## End-to-end on a phone viewport (e2e/smoke.mjs against the production build) — 38/38 passed
+## End-to-end on a phone viewport (e2e/smoke.mjs against the production build) — 37/37 passed
 ```
 PASS dashboard shows daily quests 
 PASS training quest auto-completed from workout log 

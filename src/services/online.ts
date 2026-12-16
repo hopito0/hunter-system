@@ -5,6 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { db } from '../lib/db'
 import { addDays, range, today } from '../lib/dates'
 import { computeStats } from './stats'
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../config'
 import { dailyCompletion, pagesIn, wordsLearnedIn, workoutsIn } from './metrics'
 
 export type Metric = 'workouts' | 'pages' | 'words' | 'quests'
@@ -19,12 +20,13 @@ export function getConfig(): OnlineConfig | null {
   if (env.VITE_SUPABASE_URL && env.VITE_SUPABASE_ANON_KEY) return { url: env.VITE_SUPABASE_URL, key: env.VITE_SUPABASE_ANON_KEY }
   try {
     const c = JSON.parse(localStorage.getItem(LS) || 'null') as OnlineConfig | null
-    return c?.url && c?.key ? c : null
+    if (c?.url && c?.key) return c
   } catch {
-    return null
+    /* ignore broken value */
   }
+  return import.meta.env.MODE !== 'test' && SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY ? { url: SUPABASE_URL, key: SUPABASE_PUBLISHABLE_KEY } : null
 }
-export const configFromBuild = () => !!(import.meta.env as Record<string, string | undefined>).VITE_SUPABASE_URL
+export const configFromBuild = () => !!(import.meta.env as Record<string, string | undefined>).VITE_SUPABASE_URL || !!SUPABASE_URL
 
 /** Throws for anything that is not a public (anon/publishable) key, so a secret key is never stored in the browser. */
 export function validateConfig(url: string, key: string): OnlineConfig {
@@ -89,7 +91,7 @@ export async function currentUser() {
 export async function signUp(email: string, password: string) {
   if (password.length < 6) throw new Error('كلمة المرور 6 أحرف على الأقل')
   const c = await sb()
-  const d = check<{ session: unknown }>(await c.auth.signUp({ email: email.trim(), password }))
+  const d = check<{ session: unknown }>(await c.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: location.origin + location.pathname } }))
   if (d.session) await pushProfile()
   return { needsConfirm: !d.session }
 }

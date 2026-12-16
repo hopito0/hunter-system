@@ -24,11 +24,11 @@ Last update: 2026-12-16
 - More motion: page transitions, floating "+XP", screen flash + sparks on level-up, rank glow, animated rings/count-up, quest-complete effect, bar shimmer, haptics. All disabled under prefers-reduced-motion.
 - Conditioning (kondition): 12-week, 36-session plan (`src/data/cardio.ts`) in Training → "اللياقة (كارديو)". Guided interval timer (beeps, vibration, wake lock, pause/skip), sessions saved as workouts (count for the training quest), Cooper 12-min tests (W1, W6, W12) with VO2max estimate and chart, dashboard "next session" card.
 - Online guild (optional, Supabase free tier): email/password accounts, groups with invite code + share link (`#/friends?join=CODE`), live weekly leaderboard, group challenges (workouts/pages/words/quests per day) with per-member streaks computed from local logs. Only game stats are uploaded. Secret keys (service_role / sb_secret_) are rejected by the app. Schema: `supabase/schema.sql`.
-- Tests: 37 unit/integration + 38 e2e checks pass.
+- Tests: 37 unit/integration + 37 e2e checks pass.
 
 ## Not done / waiting
 - Live at https://hopito0.github.io/hunter-system/ (GitHub Pages, auto-deploy on push to main).
-- **Online guild activation:** the owner creates the free Supabase project, runs `supabase/schema.sql`, then sends Project URL + anon key. Put them in GitHub repo Variables `SUPABASE_URL` and `SUPABASE_ANON_KEY` (the deploy workflow passes them to the build), or enter them in the app (Friends page). Never the service_role key.
+- Online guild is ACTIVE: Supabase project `garqawgqquhiptxearfl` (public URL + publishable key in `src/config.ts`; schema applied; Site URL = live app; email confirmation off).
 - Online feature not tested against a real Supabase project yet (sandbox cannot reach it); covered by unit tests with pure logic.
 - Not tested on a physical iPhone/Android (needs the hosted URL).
 - Content can grow: more vocabulary (A2→B1 goal is 250 words, built-in deck has 240; users add their own), more graded texts.
@@ -44,8 +44,7 @@ Last update: 2026-12-16
 - Durable copy: `/mnt/project-files/hunter-system/` (source, docs, dist zip).
 
 ## Exact next steps
-1. Get Supabase URL + anon key from the owner → set repo Variables → re-run deploy → test sign-up, group, invite, challenge on two phones.
-2. Optional: email "Confirm email" off in Supabase Auth for easier sign-up.
+1. Owner tests sign-up, group, invite, challenge on two phones.
 3. Expand vocab deck (B1/B2 words) and readings; add reminders.
 
 ## How to continue without redoing work

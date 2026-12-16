@@ -115,15 +115,10 @@ await page.waitForTimeout(800)
 ok('cardio progress advanced to W1S2', await page.locator('text=NEXT SESSION · W1S2').count())
 await shot('09-cardio-plan')
 
-// Online guild: not configured -> setup form; secret key is rejected
+// Online guild: project configured -> login / sign-up form (no network needed to render)
 await go('/friends')
-await page.waitForTimeout(400)
-ok('online setup form shown', await page.locator('text=anon public key').count())
-await page.fill('input[placeholder="https://xxxx.supabase.co"]', 'https://abcd.supabase.co')
-await page.fill('input[placeholder="eyJhbGciOi..."]', 'sb_secret_abc')
-await page.click('button:has-text("تفعيل")')
-await page.waitForTimeout(400)
-ok('secret key rejected', await page.locator('text=هذا مفتاح سري').count())
+await page.waitForTimeout(800)
+ok('online login form shown', (await page.locator('text=حساب جديد').count()) && (await page.locator('input[type="password"]').count()))
 
 // Library: start the first book, log pages -> reading quest progress
 await go('/library')
